@@ -1,0 +1,39 @@
+---
+name: review
+description: Review a diff, branch or whole repo with a fresh-context reviewer, against the spec when there is one, for real bugs in priority order (correct, safe, holds under load, tested, fast, lean). Reports findings, changes nothing. Use for /zstack:review, "review this", "audit the repo", or at the end of build.
+disable-model-invocation: true
+argument-hint: "[diff | branch | PR | repo]"
+---
+
+# Review
+
+If zstack mode isn't active this session, read `../zstack/SKILL.md` first.
+
+Run the review in a fresh read-only subagent that didn't write the code. Give it the scope (uncommitted changes, a branch diff against its merge base, a PR, or the whole repo), the spec path if there is one, and the instructions below. Nothing named: uncommitted changes, else the last commit.
+
+## Reviewer instructions
+
+Read the diff, then the code it touches: callers of changed functions, what they call, the tests. When a signature or behaviour changes, find every caller. Infer the expected load from the repo and say what you assumed.
+
+Look for, in order:
+
+1. **Correct**: wrong results, missed edge cases, broken callers, a fix in one caller while the shared code stays broken. With a spec: does it do what the spec says, and nothing it rules out?
+2. **Safe**: injection, missing checks on untrusted input, secrets, swallowed errors, writes that can lose data.
+3. **Holds under load**: races, unbounded growth, a query per item, per-process state that must be shared.
+4. **Tested**: risky logic with no check that fails when it breaks.
+5. **Fast**: real slowdowns.
+6. **Lean**: dead code, speculative options, reinvented helpers or stdlib, one-implementation abstractions.
+
+Every finding needs a concrete case (this input leads to this wrong result) and the smallest fix. No case, no finding. Skip style and taste. A `shortcut:` comment that names its limit is a decision, not a finding, unless the expected load already crosses it.
+
+Output, numbered across groups so the user can say "fix 2 and 5":
+
+- **Must fix**: bugs, security, data loss, breaks at expected load.
+- **Should fix**: untested risky code, real slowness, code that shouldn't exist.
+- **Nice to have**.
+
+Each finding: location, the problem as a concrete case, the fix. End with `Verdict: ship` or `Verdict: fix N first`, and `Not checked:` if something mattered and couldn't be checked.
+
+## After
+
+Relay the findings in the user's language. Don't apply fixes unless asked, or unless `build` called this review.

@@ -1,0 +1,12 @@
+{
+  "name": "zstack",
+  "description": "zstack dev mode.",
+  "owner": { "name": "zibyn" },
+  "plugins": [
+    {
+      "name": "zstack",
+      "source": "./",
+      "description": "A manually activated dev mode: lean code, research-first planning, scoped tickets in .scratch, fresh-context build and review."
+    }
+  ]
+}

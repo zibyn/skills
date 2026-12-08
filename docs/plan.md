@@ -1,0 +1,153 @@
+# zstack 方案（v2）
+
+日期：2026-12-08
+
+**已定**
+- 插件名：`zstack`
+- skill 正文：英文
+- 启用方式：手动输入 `/zstack`
+- spec / tickets：存放在本地 `.scratch/<feature>/`
+
+**本版改动**：先调研社区和官方做法，再由此推出设计；不再把我在个别项目里观察到的策略写成规则。调研来源见 §7。
+
+---
+
+## 1. 调研结论：社区和官方的共识
+
+| 主题 | 共识 | 来源 |
+|---|---|---|
+| 规则写多死 | 按任务的**脆弱程度**决定：有多种可行做法、需要看情况判断的，只给方向；操作易错、必须保证一致的，才给固定步骤或脚本。"Claude is already very smart. Only add context Claude doesn't already have." | Anthropic Skills 最佳实践；Claude Code 最佳实践（"Most of the time, you want Claude to decide"） |
+| 规则从哪来 | 从最小的提示开始，**只在观察到失败后**才加规则；动手写 skill 之前先准备评测场景，并量一下不用 skill 时的基线 | Context engineering；Skills 最佳实践 |
+| 先查再问 | 代码和上下文能回答的不问；按业界标准做合理猜测，并记为"假设"；只在没有合理默认值、而且答案会改变产出时才提问，附推荐答案，按"影响 × 不确定性"排序，问题数有上限 | spec-kit `/specify` `/clarify`；superpowers brainstorming |
+| 调研是方案的前置步骤 | 未知点先转成调研任务，结论记为"决定 / 理由 / 备选"，然后才进入设计 | spec-kit `/plan` Phase 0 |
+| 仪式按规模缩放 | 小改动直接做；文档长短与工作量成正比；主文档用链接引用，不重复内容 | BMAD Fast Lane、Kiro Quick Spec、superpowers；Fowler、Scott Logic、Marmelab 的批评：689 行代码配了 2,577 行 markdown，慢了约 10 倍 |
+| 并行写代码 | **读、调研、审查可以并行；写入默认串行。** 只有文件互不相交、且没有共享的隐含决策时才并行写，并且各自用独立的 worktree | Cognition 两篇；superpowers；spec-kit 的 `[P]` 标记；Claude Code 最佳实践 |
+| 用 ticket 隔离上下文 | 每个 task 交给一个全新的子 agent，它看不到主会话。因此 task 必须自带足够信息：负责哪些文件、接口（消费什么、产出什么）、怎么验证 | superpowers writing-plans 和 subagent-driven-development；Anthropic 多 agent 研究系统 |
+| 测试 | 给 Claude 一个能跑出 pass/fail 的检查；要求贴出命令和输出作为证据。是否严格 TDD，社区并不统一：spec-kit 默认测试可选，superpowers 强制 TDD，而后者的 token 成本是用户最常抱怨的一点 | Claude Code 最佳实践；spec-kit；superpowers |
+| 审查 | 由不共享写代码上下文的全新 reviewer 来做，对照 spec，跳过风格问题；spec 符合度和代码质量合并成一次审查 | Cognition 2026；Claude Code 最佳实践；superpowers 6 |
+| 成本 | 单个 agent 约是普通对话的 4 倍 token，多 agent 约 15 倍；只在任务价值够高时才用。每个角色用够用的最弱模型；思考深度由 effort 控制，而不是靠提示词措辞 | Anthropic 多 agent 研究系统；superpowers；Claude Code 最佳实践 |
+
+**由此得出 zstack 的写法**：
+- 绝大多数规则写成**原则加判断依据**，由模型按场景决定。
+- 只有两处写死，因为它们是"窄桥"：
+  - `.scratch` 的文件格式——`build` 和子 agent 都要读它；
+  - 不可逆操作必须先确认。
+- 不写死任何具体数字（并发数、问题数、行数）。可以给社区的参考值，但明确是"参考"。
+- 项目特有的策略（例如 e2e 什么时候跑、测试负载上限）不进 skill，由项目自己的指令文件提供。
+
+---
+
+## 2. 形态
+
+```
+zstack/
+├── .claude-plugin/plugin.json
+└── skills/
+    ├── zstack/SKILL.md        # /zstack 启用：内核 + 路由
+    ├── plan/SKILL.md          # 调研 → 方案 → 验证设计 → 拆分
+    ├── build/SKILL.md         # 按 .scratch 执行
+    ├── fix/SKILL.md
+    ├── research/SKILL.md      # 只调研
+    ├── review/SKILL.md        # 审查 diff 或整个仓库
+    └── zstack/references/
+        ├── scratch-format.md  # spec / ticket 格式（固定）
+        └── brief.md           # 子 agent 简报格式
+```
+
+- 不使用 hook，没有常驻注入。启用 `/zstack` 后，内核在整个会话里生效。
+- 子 agent 的简报第一行指向 `brief.md` 里的 worker 规则；这和 pstack 的做法一样，但内容短得多。
+- 除 `zstack` 外，其他 skill 都设为 `disable-model-invocation`。可以由路由进入，也可以直接用 `/zstack:plan` 这样的命令。
+
+---
+
+## 3. 内核（`/zstack`）
+
+**编码**：取自 ponytail，它本身就是一套社区实践。
+- 改动前，先找出这次改动必须触及的所有地方。
+- 按"最小完整改动"阶梯选做法：不需要的不做 → 复用仓库已有的 → 标准库或平台自带 → 已安装的依赖 → 最少的新代码。
+- 已知有局限的捷径，标注 `shortcut:`。
+- 永不省略：信任边界上的校验、防止数据丢失的错误处理、安全。
+
+**回复**
+- 使用用户的语言，先给结论。
+- 声称"完成"时附上证据（命令和输出）。
+- 结尾一行：跳过了什么、有什么风险。
+
+**自主**
+- 可撤销的事直接做，做完说明。
+- 不可逆的操作先确认：force-push、删数据、部署、对外发消息。
+
+**路由**：按规模判断。用户可以随时改判。
+
+| 规模 | 做法 |
+|---|---|
+| 小：意图明确，改动局部 | 直接改，然后验证 |
+| 中：一个会话做得完 | 在对话里走 `plan` 的前两步（方案写在对话中，不落文件），然后在同一上下文里实现，最后审查 |
+| 大：能拆成相对独立的部分，或一个会话装不下 | `plan` 产出 `.scratch`，提示用户 `/clear`，然后 `/zstack:build` |
+| bug | `fix` |
+| 只想知道别人怎么做 | `research` |
+
+---
+
+## 4. `plan`
+
+**1. 调研**
+- 先读代码和上下文，用几句话写清场景和硬约束。
+- 找出这个问题在社区里的成熟做法：官方文档、主流开源实现、相关标准。调研规模与问题大小相称；有多个独立问题时，可以并行派只读子 agent 去查。
+- 结论分成三类：
+  - **共识**：直接采用；
+  - **分歧**：写明选项和各自适用的场景；
+  - **本场景的特殊点**。
+
+**2. 方案与提问**
+- 共识和合理默认值直接写成**假设**，不提问；用户可以推翻。
+- 只有"没有合理默认值、答案又会改变产出"的点才提问，按影响 × 不确定性排序，每个问题附推荐答案。
+- 问题**编号后一次性列出**，方便用户批量回答或回"全部按推荐"。这是你的习惯，因此保留。
+- 问题数量参考 spec-kit 的上限 5 个；超出时只问最关键的几个，其余写成假设。
+- 不问实现细节。
+
+**3. 验证设计**
+- 为每个交付点定一个能跑出 pass/fail 的检查，优先复用项目已有的测试和命令。
+- 新增测试只用在有判断逻辑的地方。是否先写失败的测试（TDD），由场景决定：bug 有低成本的复现方式，或用户要求时才用。
+
+**4. 拆分**（只用于"大"规模）
+- 写 `.scratch/<feature>/spec.md` 和 `issues/NN-<slug>.md`。
+- 每个 ticket 写明：负责哪些文件或区域、接口（消费什么、产出什么）、被哪些 ticket 阻塞、验证命令。
+- 文件互不相交、也没有隐含共享决策的 ticket，标记为可并行。
+- spec 只记录决策和链接，不粘贴代码，不重复调研原文。
+
+---
+
+## 5. `build`、`fix`、`research`、`review`
+
+| Skill | 要点 |
+|---|---|
+| `build` | 读 `.scratch`，按依赖顺序推进。**每个 ticket 交给一个全新的子 agent**，以此隔离上下文；简报只给路径和 ticket 编号。标记为可并行的 ticket 才同时跑，各自用一个 worktree；其余串行执行。每个 ticket 结束时贴出验证证据，并更新它的 Status。全部完成后跑一次项目级验证，然后交给 `review`。子 agent 默认继承当前模型；只有在机械性的 ticket 上才降级。 |
+| `fix` | 复现 → 缩小范围 → 修根因 → 用原来的复现方式验证。有低成本的测试路径时，先把回归测试写出来。 |
+| `research` | 只读。优先一手资料，结论附链接。产出"决定 / 理由 / 备选"；内容多时写入 `.scratch/<topic>/research.md`。 |
+| `review` | 使用全新子 agent，只给它 spec 和 diff。检查顺序：正确 > 安全 > 负载 > 是否有测试 > 性能 > 精简（取自 ponytail-review）。每条发现都要有具体触发场景，跳过风格问题。范围可以是 diff，也可以是整个仓库。 |
+
+---
+
+## 6. 怎么验证 zstack 本身
+
+按 Skills 最佳实践的做法：先评测，再补规则。
+
+1. 从你的历史里挑 3 个真实任务：一个小修复、一个中等功能、一个可拆分的大需求。
+2. 分别在不启用插件和启用 `/zstack` 两种情况下各跑一次，比较 token、提问数、产出的文档行数和最终结果。
+3. 第一版只写最少的规则；后续只针对观察到的失败补规则。
+
+---
+
+## 7. 来源
+
+- Anthropic Skills 最佳实践：https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
+- Claude Code 最佳实践：https://code.claude.com/docs/en/best-practices
+- Anthropic 多 agent 研究系统：https://www.anthropic.com/engineering/multi-agent-research-system
+- Context engineering：https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+- Cognition：https://cognition.com/blog/dont-build-multi-agents ，https://cognition.com/blog/multi-agents-working
+- spec-kit：https://github.com/github/spec-kit
+- superpowers：https://github.com/obra/superpowers ，https://blog.fsck.com/2026/06/15/Superpowers-6/
+- Kiro specs：https://kiro.dev/docs/specs/
+- BMAD-METHOD：https://github.com/bmad-code-org/BMAD-METHOD
+- 对 SDD 的批评：https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html ，https://blog.scottlogic.com/2025/11/26/putting-spec-kit-through-its-paces-radical-idea-or-reinvented-waterfall.html ，https://marmelab.com/blog/2025/11/12/spec-driven-development-waterfall-strikes-back.html
