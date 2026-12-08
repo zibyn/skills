@@ -48,7 +48,8 @@ zstack/
     ├── implement/SKILL.md     # 按 .scratch 执行
     ├── fix/SKILL.md
     ├── research/SKILL.md      # 只调研
-    ├── review/SKILL.md        # 审查 diff 或整个仓库
+    ├── review/SKILL.md        # 审查 diff
+    ├── audit/SKILL.md         # 定期结构审计 + 重构规则
     └── zstack/references/
         ├── scratch-format.md  # spec / ticket 格式（固定）
         └── brief.md           # 子 agent 简报格式
@@ -86,6 +87,7 @@ zstack/
 | 大：能拆成相对独立的部分，或一个会话装不下 | `plan` 产出 `.scratch`，提示用户 `/clear`，然后 `/zstack:implement` |
 | bug | `fix` |
 | 只想知道别人怎么做 | `research` |
+| 审计、健康检查、定期清理 | `audit` |
 
 ---
 
@@ -125,7 +127,25 @@ zstack/
 | `implement` | 读 `.scratch`，按依赖顺序推进。**每个 ticket 交给一个全新的子 agent**，以此隔离上下文；简报只给路径和 ticket 编号。标记为可并行的 ticket 才同时跑，各自用一个 worktree；其余串行执行。每个 ticket 结束时贴出验证证据，并更新它的 Status。全部完成后跑一次项目级验证，然后交给 `review`。子 agent 默认继承当前模型；只有在机械性的 ticket 上才降级。 |
 | `fix` | 复现 → 缩小范围 → 修根因 → 用原来的复现方式验证。有低成本的测试路径时，先把回归测试写出来。 |
 | `research` | 只读。优先一手资料，结论附链接。产出"决定 / 理由 / 备选"；内容多时写入 `.scratch/<topic>/research.md`。 |
-| `review` | 使用全新子 agent，只给它 spec 和 diff。检查顺序：正确 > 安全 > 负载 > 是否有测试 > 性能 > 精简（取自 ponytail-review）。每条发现都要有具体触发场景，跳过风格问题。范围可以是 diff，也可以是整个仓库。 |
+| `review` | 使用全新子 agent，只给它 spec 和 diff。检查顺序：正确 > 安全 > 负载 > 是否有测试 > 性能 > 精简（取自 ponytail-review）。每条发现都要有具体触发场景，跳过风格问题。范围是 diff、分支或 PR；整仓库的结构审计交给 `audit`（§5.1）。 |
+
+### 5.1 `audit`（v2.1 新增）
+
+**问题**：智能体习惯沿着现有实现继续写，反复下来就是实现膨胀、结构不合适、定义冲突。内核原本只有“复用周围代码的写法”“保持现有结构”，没有反向约束。
+
+**借鉴**
+- ponytail-audit / ponytail-debt：整仓库一次性报告，不改代码；每条发现要有具体场景；`shortcut:` 账本，没写升级条件的标 `no-trigger`。
+- mattpocock improve-codebase-architecture / codebase-design / domain-modeling：先用 git 历史找热点再扫；删除测试、单实现接口只是假想的扩展点；一个概念一个名字（`_Avoid_`）；被否决且理由重要的写成 ADR，避免反复提。
+- pstack refactoring / redesign-from-first-principles / model-the-domain / migrate-callers-then-delete / encode-lessons-in-structure：问“如果今天按全部需求重写会是什么样”；先锁定行为、先删后加、同一次改动里迁移调用方并删除旧接口、可读性没改善就回滚；反复出现的机械问题改成 lint 或脚本。
+
+**设计**
+- `/zstack:audit [区域 | since <ref> | repo]`。范围依次取：用户指定 → 上次报告以来的改动 → 改动热点。只读，报告存到 `.scratch/audit/<date>.md`，末尾有 Declined 一节。
+- 五个检查方向：跟着旧实现走、结构、定义冲突、膨胀、技术债和自动检查。正确性和安全仍归 `review`。
+- 每条发现要有证据（两边的 `file:line`、grep 输出）、具体代价、目标结构和强度。
+- 用户选中的条目，小的按重构规则直接改，大的交给 `plan`。被否决的写进 Declined；理由重要的提议写 ADR。
+- **预防**：内核加三条——结构本身是难点时要说出来；只能靠“再加分支、同步标志、近似代码或新名字”才放得进去，就先整理结构或标为审计候选；一个概念一个定义，替换内部接口时同一次改动删除旧接口。`review` 的 Lean 一项同步检查这类问题。
+- **定期**：不用 hook。`implement` 结束时，如果出现审计候选，或者这个区域在上次审计后已经落地了几个功能，提示运行 audit。需要定时运行时，用户可以自己用 `/schedule`。
+- 重构规则放在 audit 里，`plan` 和 `implement` 引用它，不单独做 `refactor` 命令。
 
 ---
 
@@ -150,4 +170,5 @@ zstack/
 - superpowers：https://github.com/obra/superpowers ，https://blog.fsck.com/2026/06/15/Superpowers-6/
 - Kiro specs：https://kiro.dev/docs/specs/
 - BMAD-METHOD：https://github.com/bmad-code-org/BMAD-METHOD
+- ponytail（audit / debt / review）、mattpocock skills（improve-codebase-architecture、codebase-design、domain-modeling、retro）、pstack（refactoring playbook 及相关 principle）：本地插件缓存中的 skill 原文
 - 对 SDD 的批评：https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html ，https://blog.scottlogic.com/2025/11/26/putting-spec-kit-through-its-paces-radical-idea-or-reinvented-waterfall.html ，https://marmelab.com/blog/2025/11/12/spec-driven-development-waterfall-strikes-back.html

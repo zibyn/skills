@@ -9,7 +9,8 @@ A manually activated dev mode for Claude Code. Type `/zstack` to turn it on for 
 | `/zstack:implement .scratch/<feature>` | One fresh subagent per ticket; parallel worktrees only for disjoint tickets |
 | `/zstack:fix` | Reproduce → root cause → fix → before/after evidence |
 | `/zstack:research` | Consensus / divergence / recommendation, with links |
-| `/zstack:review` | Fresh-context review against the spec |
+| `/zstack:review` | Fresh-context review of a diff against the spec |
+| `/zstack:audit [area \| since <ref> \| repo]` | Periodic structural audit: drift, structure, conflicting definitions, bloat, shortcut debt; then refactor what you pick |
 
 Install:
 

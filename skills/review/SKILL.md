@@ -1,15 +1,15 @@
 ---
 name: review
-description: Review a diff, branch or whole repo with a fresh-context reviewer, against the spec when there is one, for real bugs in priority order (correct, safe, holds under load, tested, fast, lean). Reports findings, changes nothing. Use for /zstack:review, "review this", "audit the repo", or at the end of implement.
+description: Review a diff, branch or PR with a fresh-context reviewer, against the spec when there is one, for real bugs in priority order (correct, safe, holds under load, tested, fast, lean). Reports findings, changes nothing. Use for /zstack:review, "review this", or at the end of implement. For a whole-repo structural audit, use audit.
 disable-model-invocation: true
-argument-hint: "[diff | branch | PR | repo]"
+argument-hint: "[diff | branch | PR]"
 ---
 
 # Review
 
 If zstack mode isn't active this session, read `../zstack/SKILL.md` first.
 
-Run the review in a fresh read-only subagent that didn't write the code. Give it the scope (uncommitted changes, a branch diff against its merge base, a PR, or the whole repo), the spec path if there is one, and the instructions below. Nothing named: uncommitted changes, else the last commit.
+Run the review in a fresh read-only subagent that didn't write the code. Give it the scope (uncommitted changes, a branch diff against its merge base, or a PR), the spec path if there is one, and the instructions below. Nothing named: uncommitted changes, else the last commit.
 
 ## Reviewer instructions
 
@@ -22,7 +22,7 @@ Look for, in order:
 3. **Holds under load**: races, unbounded growth, a query per item, per-process state that must be shared.
 4. **Tested**: risky logic with no check that fails when it breaks.
 5. **Fast**: real slowdowns.
-6. **Lean**: dead code, speculative options, reinvented helpers or stdlib, one-implementation abstractions.
+6. **Lean**: dead code, speculative options, reinvented helpers or stdlib, one-implementation abstractions. Changes bolted onto a shape that doesn't fit: one more branch in a growing chain, a flag that must stay in sync with another, a near-copy of existing code, a second definition or name for an existing concept, an old path left beside its replacement.
 
 Every finding needs a concrete case (this input leads to this wrong result) and the smallest fix. No case, no finding. Skip style and taste. A `shortcut:` comment that names its limit is a decision, not a finding, unless the expected load already crosses it.
 
@@ -36,4 +36,4 @@ Each finding: location, the problem as a concrete case, the fix. End with `Verdi
 
 ## After
 
-Relay the findings in the user's language. Don't apply fixes unless asked, or unless `implement` called this review.
+Relay the findings in the user's language. Don't apply fixes unless asked, or unless `implement` called this review. A misfit too big to fix in this change is an audit candidate: say so, and suggest `/zstack:audit <area>`.

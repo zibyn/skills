@@ -29,3 +29,6 @@ If a ticket proves wrong (the scope doesn't hold, an interface changes), stop an
 1. Run the spec's **Verification** once on the integrated result, in the way the project's own instructions prescribe.
 2. Run `../review/SKILL.md` on the branch diff against `spec.md`. Fix what must be fixed in one fresh subagent.
 3. Report: tickets done, the verification output, review verdict, decisions made along the way, anything skipped. Commit, push or open a PR as the user's usual flow asks.
+4. Suggest `/zstack:audit <area>` when review or a ticket agent named an audit candidate, or when the area has taken several features since the newest report in `.scratch/audit/` (or has never been audited).
+
+Refactor tickets follow the refactor rules in `../audit/SKILL.md`: pin the behaviour first, subtract before adding, migrate every caller and delete the old path in the same change.

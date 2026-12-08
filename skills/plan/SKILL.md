@@ -50,6 +50,7 @@ Write `.scratch/<feature>/` in the format in `../zstack/references/scratch-forma
 - Give each ticket a scope of files it owns, and its interfaces, so a fresh agent can build it from the ticket and spec alone.
 - Mark `Parallel: yes` only when its files are disjoint from tickets that could run beside it and no implicit shared decision (naming, data shape, style) is still open. When in doubt, sequence.
 - If the work doesn't split cleanly, write one ticket.
+- For a refactor (often an accepted audit finding), the first ticket pins the behaviour, and each ticket follows the refactor rules in `../audit/SKILL.md`.
 - Settled domain terms go in `GLOSSARY.md`, one line each, if the project keeps one.
 
 Show the ticket list (title, blocked by, parallel) for the user's approval, then tell them: `/clear`, then `/zstack:implement .scratch/<feature>`.

@@ -1,6 +1,6 @@
 ---
 name: zstack
-description: Activates zstack mode for the rest of the session. Lean code, research-first planning, scoped tickets in .scratch, fresh-context implementation and review. Use only when the user types /zstack.
+description: Activates zstack mode for the rest of the session. Lean code, research-first planning, scoped tickets in .scratch, fresh-context implementation and review, periodic structural audits. Use only when the user types /zstack.
 disable-model-invocation: true
 ---
 
@@ -22,7 +22,9 @@ Take the first option that fully works:
 4. An installed dependency? Use it. Don't add one for a few lines.
 5. Otherwise, the least new code that works.
 
-- No abstraction, option, config or compatibility layer nobody asked for. Keep the codebase's existing structure.
+- No abstraction, option, config or compatibility layer nobody asked for. Keep the codebase's existing structure, unless that structure is why the change is hard; then say so.
+- If the change only fits by adding one more branch, one more flag to keep in sync, a near-copy, or a new name for an existing concept, the shape is wrong. When the reshape is local, reshape first (subtract, then add). Otherwise make the change and name the misfit in your report as an audit candidate.
+- One concept, one definition: grep before adding a type, constant, enum or config key. When you replace an internal API, migrate every caller and delete the old one in the same change.
 - Bug fix: find every caller of what you touch, fix the root cause once in the shared code.
 - A shortcut with a known limit gets a comment: `shortcut: <limit>, <when to upgrade>`.
 - Never cut: validation at trust boundaries, error handling that prevents data loss, security, anything the user asked for.
@@ -48,7 +50,8 @@ Judge the size of the task; the user can always overrule.
 | Large: splits into separable parts, or won't fit one session | `plan` to write `.scratch/<feature>/`, then suggest `/clear` and `/zstack:implement .scratch/<feature>` |
 | Bug | `fix` |
 | "How do others do X?" | `research` |
-| "Review this" / audit | `review` |
+| "Review this" (a diff, branch or PR) | `review` |
+| Audit, health check, "find bloat", periodic cleanup | `audit` |
 
 ## Subagents
 
