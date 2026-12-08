@@ -1,11 +1,11 @@
 ---
-name: build
-description: Build a feature from .scratch/<feature>/ tickets, one fresh subagent per ticket, in parallel worktrees only where tickets are marked parallel, then verify and review. Use for /zstack:build or when zstack mode routes here.
+name: implement
+description: Implement a feature from .scratch/<feature>/ tickets, one fresh subagent per ticket, in parallel worktrees only where tickets are marked parallel, then verify and review. Use for /zstack:implement or when zstack mode routes here.
 disable-model-invocation: true
 argument-hint: ".scratch/<feature>"
 ---
 
-# Build
+# Implement
 
 If zstack mode isn't active this session, read `../zstack/SKILL.md` first.
 

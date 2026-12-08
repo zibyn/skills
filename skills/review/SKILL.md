@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review a diff, branch or whole repo with a fresh-context reviewer, against the spec when there is one, for real bugs in priority order (correct, safe, holds under load, tested, fast, lean). Reports findings, changes nothing. Use for /zstack:review, "review this", "audit the repo", or at the end of build.
+description: Review a diff, branch or whole repo with a fresh-context reviewer, against the spec when there is one, for real bugs in priority order (correct, safe, holds under load, tested, fast, lean). Reports findings, changes nothing. Use for /zstack:review, "review this", "audit the repo", or at the end of implement.
 disable-model-invocation: true
 argument-hint: "[diff | branch | PR | repo]"
 ---
@@ -36,4 +36,4 @@ Each finding: location, the problem as a concrete case, the fix. End with `Verdi
 
 ## After
 
-Relay the findings in the user's language. Don't apply fixes unless asked, or unless `build` called this review.
+Relay the findings in the user's language. Don't apply fixes unless asked, or unless `implement` called this review.

@@ -1,7 +1,7 @@
 {
   "name": "zstack",
   "version": "0.1.0",
-  "description": "A manually activated dev mode: lean code, research-first planning, scoped tickets in .scratch, fresh-context build and review.",
+  "description": "A manually activated dev mode: lean code, research-first planning, scoped tickets in .scratch, fresh-context implementation and review.",
   "author": { "name": "zibyn" },
   "license": "MIT"
 }

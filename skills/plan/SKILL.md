@@ -52,4 +52,4 @@ Write `.scratch/<feature>/` in the format in `../zstack/references/scratch-forma
 - If the work doesn't split cleanly, write one ticket.
 - Settled domain terms go in `GLOSSARY.md`, one line each, if the project keeps one.
 
-Show the ticket list (title, blocked by, parallel) for the user's approval, then tell them: `/clear`, then `/zstack:build .scratch/<feature>`.
+Show the ticket list (title, blocked by, parallel) for the user's approval, then tell them: `/clear`, then `/zstack:implement .scratch/<feature>`.

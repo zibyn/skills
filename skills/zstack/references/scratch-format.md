@@ -1,6 +1,6 @@
 # .scratch format
 
-`plan` writes these and `build` reads them, so keep the shape exactly.
+`plan` writes these and `implement` reads them, so keep the shape exactly.
 
 ```
 .scratch/<feature-slug>/

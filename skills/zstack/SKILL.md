@@ -1,6 +1,6 @@
 ---
 name: zstack
-description: Activates zstack mode for the rest of the session. Lean code, research-first planning, scoped tickets in .scratch, fresh-context build and review. Use only when the user types /zstack.
+description: Activates zstack mode for the rest of the session. Lean code, research-first planning, scoped tickets in .scratch, fresh-context implementation and review. Use only when the user types /zstack.
 disable-model-invocation: true
 ---
 
@@ -44,14 +44,14 @@ Judge the size of the task; the user can always overrule.
 | Task | Route |
 |---|---|
 | Small: clear intent, local change | Just do it, verify, report |
-| Medium: fits one session | `plan` steps 1–2 in the conversation (no files), build in this context, then `review` |
-| Large: splits into separable parts, or won't fit one session | `plan` to write `.scratch/<feature>/`, then suggest `/clear` and `/zstack:build .scratch/<feature>` |
+| Medium: fits one session | `plan` steps 1–2 in the conversation (no files), implement in this context, then `review` |
+| Large: splits into separable parts, or won't fit one session | `plan` to write `.scratch/<feature>/`, then suggest `/clear` and `/zstack:implement .scratch/<feature>` |
 | Bug | `fix` |
 | "How do others do X?" | `research` |
 | "Review this" / audit | `review` |
 
 ## Subagents
 
-Use them for independent reading, research and review, and for ticket isolation in `build`. A subagent starts with no context, so it costs a briefing and re-reading; don't spawn one for work you can do in a few tool calls.
+Use them for independent reading, research and review, and for ticket isolation in `implement`. A subagent starts with no context, so it costs a briefing and re-reading; don't spawn one for work you can do in a few tool calls.
 
 Brief every subagent per [references/brief.md](references/brief.md). Pick the least capable model that handles the role; default to inheriting the session model.

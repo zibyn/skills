@@ -30,7 +30,7 @@
 **由此得出 zstack 的写法**：
 - 绝大多数规则写成**原则加判断依据**，由模型按场景决定。
 - 只有两处写死，因为它们是"窄桥"：
-  - `.scratch` 的文件格式——`build` 和子 agent 都要读它；
+  - `.scratch` 的文件格式——`implement` 和子 agent 都要读它；
   - 不可逆操作必须先确认。
 - 不写死任何具体数字（并发数、问题数、行数）。可以给社区的参考值，但明确是"参考"。
 - 项目特有的策略（例如 e2e 什么时候跑、测试负载上限）不进 skill，由项目自己的指令文件提供。
@@ -45,7 +45,7 @@ zstack/
 └── skills/
     ├── zstack/SKILL.md        # /zstack 启用：内核 + 路由
     ├── plan/SKILL.md          # 调研 → 方案 → 验证设计 → 拆分
-    ├── build/SKILL.md         # 按 .scratch 执行
+    ├── implement/SKILL.md     # 按 .scratch 执行
     ├── fix/SKILL.md
     ├── research/SKILL.md      # 只调研
     ├── review/SKILL.md        # 审查 diff 或整个仓库
@@ -83,7 +83,7 @@ zstack/
 |---|---|
 | 小：意图明确，改动局部 | 直接改，然后验证 |
 | 中：一个会话做得完 | 在对话里走 `plan` 的前两步（方案写在对话中，不落文件），然后在同一上下文里实现，最后审查 |
-| 大：能拆成相对独立的部分，或一个会话装不下 | `plan` 产出 `.scratch`，提示用户 `/clear`，然后 `/zstack:build` |
+| 大：能拆成相对独立的部分，或一个会话装不下 | `plan` 产出 `.scratch`，提示用户 `/clear`，然后 `/zstack:implement` |
 | bug | `fix` |
 | 只想知道别人怎么做 | `research` |
 
@@ -118,11 +118,11 @@ zstack/
 
 ---
 
-## 5. `build`、`fix`、`research`、`review`
+## 5. `implement`、`fix`、`research`、`review`
 
 | Skill | 要点 |
 |---|---|
-| `build` | 读 `.scratch`，按依赖顺序推进。**每个 ticket 交给一个全新的子 agent**，以此隔离上下文；简报只给路径和 ticket 编号。标记为可并行的 ticket 才同时跑，各自用一个 worktree；其余串行执行。每个 ticket 结束时贴出验证证据，并更新它的 Status。全部完成后跑一次项目级验证，然后交给 `review`。子 agent 默认继承当前模型；只有在机械性的 ticket 上才降级。 |
+| `implement` | 读 `.scratch`，按依赖顺序推进。**每个 ticket 交给一个全新的子 agent**，以此隔离上下文；简报只给路径和 ticket 编号。标记为可并行的 ticket 才同时跑，各自用一个 worktree；其余串行执行。每个 ticket 结束时贴出验证证据，并更新它的 Status。全部完成后跑一次项目级验证，然后交给 `review`。子 agent 默认继承当前模型；只有在机械性的 ticket 上才降级。 |
 | `fix` | 复现 → 缩小范围 → 修根因 → 用原来的复现方式验证。有低成本的测试路径时，先把回归测试写出来。 |
 | `research` | 只读。优先一手资料，结论附链接。产出"决定 / 理由 / 备选"；内容多时写入 `.scratch/<topic>/research.md`。 |
 | `review` | 使用全新子 agent，只给它 spec 和 diff。检查顺序：正确 > 安全 > 负载 > 是否有测试 > 性能 > 精简（取自 ponytail-review）。每条发现都要有具体触发场景，跳过风格问题。范围可以是 diff，也可以是整个仓库。 |
