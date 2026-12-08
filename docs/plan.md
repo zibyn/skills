@@ -147,6 +147,21 @@ zstack/
 - **定期**：不用 hook。`implement` 结束时，如果出现审计候选，或者这个区域在上次审计后已经落地了几个功能，提示运行 audit。需要定时运行时，用户可以自己用 `/schedule`。
 - 重构规则放在 audit 里，`plan` 和 `implement` 引用它，不单独做 `refactor` 命令。
 
+### 5.2 对照上游 issue 的修补（v2.2）
+
+调研了 ponytail、pstack、mattpocock、superpowers 的 issue。这次只照搬上游已有的做法，需要自己设计的暂不改。
+
+| 问题 | 改动 | 照搬自 |
+|---|---|---|
+| Claude Code 的 worktree 默认从默认分支起步，不是工作分支（已实测） | 并行 ticket 的 worker 先确认 base，不对就 reset；交付前合并工作分支最新提交 | mattpocock `implement-spec`；mattpocock#1329 |
+| 崩溃后 `doing` 的 ticket 无人处理 | `implement` 加 Resume：用 git 重建状态，不重做，跑 Verify 后再落地或重派剩余部分 | pstack `session-pickup` |
+| review 的"没有错误结果就不算发现"滤掉了 Lean | Lean 算判断项，引用代码行，项目规范优先 | mattpocock `code-review` 的坏味道基线；ponytail#1295 |
+| review 只看一处调用就判定"未使用" | 判定前全仓 grep | ponytail-audit（#714）；ponytail#1358 |
+| review 后一个修复者处理所有发现 | 按文件分批，交给多个新子 agent 并行；重试时带上一个 agent 的报告和分支 | mattpocock#1469；pstack poteto-mode |
+| review 漏掉新建的未跟踪文件 | 范围包含 `git ls-files --others --exclude-standard`，启动前确认 diff 非空 | mattpocock `code-review`（PR #1532） |
+
+暂不改：`.scratch` 不入库、修复后重跑 Verification、由编排者自己建 worktree。三家都没有现成做法，等遇到问题再设计。
+
 ---
 
 ## 6. 怎么验证 zstack 本身

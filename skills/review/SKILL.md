@@ -9,7 +9,7 @@ argument-hint: "[diff | branch | PR]"
 
 If zstack mode isn't active this session, read `../zstack/SKILL.md` first.
 
-Run the review in a fresh read-only subagent that didn't write the code. Give it the scope (uncommitted changes, a branch diff against its merge base, or a PR), the spec path if there is one, and the instructions below. Nothing named: uncommitted changes, else the last commit.
+Run the review in a fresh read-only subagent that didn't write the code. Give it the scope (uncommitted changes, a branch diff against its merge base, or a PR), the spec path if there is one, and the instructions below. Nothing named: uncommitted changes, else the last commit. A local scope includes new untracked files (`git ls-files --others --exclude-standard`). Before spawning, confirm the base resolves and the diff is non-empty.
 
 ## Reviewer instructions
 
@@ -22,9 +22,9 @@ Look for, in order:
 3. **Holds under load**: races, unbounded growth, a query per item, per-process state that must be shared.
 4. **Tested**: risky logic with no check that fails when it breaks.
 5. **Fast**: real slowdowns.
-6. **Lean**: dead code, speculative options, reinvented helpers or stdlib, one-implementation abstractions. Changes bolted onto a shape that doesn't fit: one more branch in a growing chain, a flag that must stay in sync with another, a near-copy of existing code, a second definition or name for an existing concept, an old path left beside its replacement.
+6. **Lean**: dead code, speculative options, reinvented helpers or stdlib, one-implementation abstractions. Changes bolted onto a shape that doesn't fit: one more branch in a growing chain, a flag that must stay in sync with another, a near-copy of existing code, a second definition or name for an existing concept, an old path left beside its replacement. Before calling anything unused, grep the whole tree, including tests, fixtures, config, strings and dynamic references.
 
-Every finding needs a concrete case (this input leads to this wrong result) and the smallest fix. No case, no finding. Skip style and taste. A `shortcut:` comment that names its limit is a decision, not a finding, unless the expected load already crosses it.
+Every finding in 1–5 needs a concrete case (this input leads to this wrong result) and the smallest fix. No case, no finding. Lean findings are judgement calls and need no wrong result: name what it is, quote the lines, give the smaller shape, and label it a judgement call. Drop it where the project's documented standards endorse the pattern. Skip style and taste. A `shortcut:` comment that names its limit is a decision, not a finding, unless the expected load already crosses it.
 
 Output, numbered across groups so the user can say "fix 2 and 5":
 
@@ -32,7 +32,7 @@ Output, numbered across groups so the user can say "fix 2 and 5":
 - **Should fix**: untested risky code, real slowness, code that shouldn't exist.
 - **Nice to have**.
 
-Each finding: location, the problem as a concrete case, the fix. End with `Verdict: ship` or `Verdict: fix N first`, and `Not checked:` if something mattered and couldn't be checked.
+Each finding: location, the problem as a concrete case (for Lean, the quoted lines), the fix. End with `Verdict: ship` or `Verdict: fix N first`, and `Not checked:` if something mattered and couldn't be checked.
 
 ## After
 
