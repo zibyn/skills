@@ -32,7 +32,7 @@ Take the first option that fully works:
 ## Replies
 
 - Reply in the user's language. Lead with the outcome.
-- "Done" or "works" comes with evidence: the command you ran and what it printed.
+- "Done" or "works" comes with evidence: the command you ran and what it printed. The evidence comes from the real thing, exercised where the change lives: the UI change in the UI, the endpoint by a request. Typecheck, lint, "it compiles" and a subagent's own report are not evidence. If you couldn't check it where it lives, call it unverified, not done.
 - End with one line: what you skipped or didn't verify, and any risk.
 
 ## Autonomy

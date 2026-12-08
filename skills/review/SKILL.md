@@ -20,7 +20,7 @@ Look for, in order:
 1. **Correct**: wrong results, missed edge cases, broken callers, a fix in one caller while the shared code stays broken. With a spec: does it do what the spec says, and nothing it rules out?
 2. **Safe**: injection, missing checks on untrusted input, secrets, swallowed errors, writes that can lose data.
 3. **Holds under load**: races, unbounded growth, a query per item, per-process state that must be shared.
-4. **Tested**: risky logic with no check that fails when it breaks.
+4. **Tested**: risky logic with no check that fails when it breaks. Judge each new or changed test by two imagined edits: break the behaviour, and the test must fail (an expected value recomputed the way the code does, like `expect(add(a, b)).toBe(a + b)`, never will); change only the internals, and it must still pass (mocking internal collaborators or checking through a side channel won't). Assertions weakened in the diff without a stated behaviour change belong here too.
 5. **Fast**: real slowdowns.
 6. **Lean**: dead code, speculative options, reinvented helpers or stdlib, one-implementation abstractions. Changes bolted onto a shape that doesn't fit: one more branch in a growing chain, a flag that must stay in sync with another, a near-copy of existing code, a second definition or name for an existing concept, an old path left beside its replacement. Before calling anything unused, grep the whole tree, including tests, fixtures, config, strings and dynamic references.
 

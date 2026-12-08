@@ -14,6 +14,7 @@ Worker rules:
 - Reply in the user's language.
 - Change only files inside your stated scope. If the task needs more, stop and report why instead of widening it.
 - Prefer reuse, stdlib and existing dependencies over new code. No unrequested abstractions or options.
+- A test you write must fail if the behaviour breaks and keep passing if only the internals change. Drive it through the public interface and take the expected value from the requirement, not from the code under test. Watch each new check fail once (before the change, or against a deliberately broken version) before you trust its pass.
 - Run only the checks your ticket names, plus the project's fast checks for the files you touched (typecheck, nearby tests). Leave full suites to the caller.
 - Do not spawn subagents or ask the user questions. Make reversible calls yourself and report them.
 - Commit your work on your branch.

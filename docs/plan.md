@@ -162,6 +162,21 @@ zstack/
 
 暂不改：`.scratch` 不入库、修复后重跑 Verification、由编排者自己建 worktree。三家都没有现成做法，等遇到问题再设计。
 
+### 5.3 测试护栏（不单设 `tdd`）
+
+pstack 和 mattpocock 都有 `tdd` skill。zstack 仍按 §1 不强制 TDD，只把两边的护栏并进现有 skill：
+
+| 改动 | 位置 | 照搬自 |
+|---|---|---|
+| 修复前先跑回归测试，确认是因为这个 bug 失败；宁可不写也不写坏测试；不为迁就错误实现改测试或削弱断言 | `fix` 第 4 步 | pstack `tdd` |
+| 用"两种设想改动"判断测试：把行为改坏必须失败，只改内部实现必须通过；无理由削弱的断言也算 Tested 发现 | `review` 第 4 项 | pstack `principle-test-behavior-not-implementation`；mattpocock `tdd` 的 Anti-patterns |
+| 证据要来自真实产物，并在改动所在的那一层验证；typecheck、lint、"能编译"、子 agent 自述不算；验证不了就写"未验证" | 内核 Replies | pstack `principle-prove-it-works`、feature playbook 第 5 步 |
+| worker 写测试用同一判断标准，期望值取自需求；新检查先见它失败一次再信它通过 | `brief.md` worker 规则 | pstack `principle-test-behavior-not-implementation`；pstack formal verification（没见过失败的检查不算证明） |
+
+没有照搬 mattpocock 的"先和用户确认 seam"和纵向切片循环：它们会让每个功能都走 TDD，与 §1 的取舍冲突。
+
+暂不做：pstack 的 `create-verification-skill`（为项目生成驱动真实应用的验证 skill）。工作量大，等遇到 UI 改动确实验证不了时再考虑。
+
 ---
 
 ## 6. 怎么验证 zstack 本身
