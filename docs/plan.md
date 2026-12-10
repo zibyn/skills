@@ -10,6 +10,8 @@
 
 **本版改动**：先调研社区和官方做法，再由此推出设计；不再把我在个别项目里观察到的策略写成规则。调研来源见 §7。
 
+**v3（2026-12-10）**：引入 TDD 与预先约定的 test seam，见 §5.4；§5.3 的相反结论已失效。
+
 ---
 
 ## 1. 调研结论：社区和官方的共识
@@ -91,7 +93,7 @@ zstack/
 
 ---
 
-## 4. `plan`
+## 4. `plan`（v3 更新见 §5.4）
 
 **1. 调研**
 - 先读代码和上下文，用几句话写清场景和硬约束。
@@ -120,7 +122,7 @@ zstack/
 
 ---
 
-## 5. `implement`、`fix`、`research`、`review`
+## 5. `implement`、`fix`、`research`、`review`（v3 更新见 §5.4）
 
 | Skill | 要点 |
 |---|---|
@@ -162,7 +164,9 @@ zstack/
 
 暂不改：`.scratch` 不入库、修复后重跑 Verification、由编排者自己建 worktree。三家都没有现成做法，等遇到问题再设计。
 
-### 5.3 测试护栏（不单设 `tdd`）
+### 5.3 测试护栏（v2.2，已被 §5.4 取代）
+
+> v3 已推翻本节结论；以下保留为当时的记录。
 
 pstack 和 mattpocock 都有 `tdd` skill。zstack 仍按 §1 不强制 TDD，只把两边的护栏并进现有 skill：
 
@@ -176,6 +180,32 @@ pstack 和 mattpocock 都有 `tdd` skill。zstack 仍按 §1 不强制 TDD，只
 没有照搬 mattpocock 的"先和用户确认 seam"和纵向切片循环：它们会让每个功能都走 TDD，与 §1 的取舍冲突。
 
 暂不做：pstack 的 `create-verification-skill`（为项目生成驱动真实应用的验证 skill）。工作量大，等遇到 UI 改动确实验证不了时再考虑。
+
+### 5.4 TDD 与 seam（v3，2026-12-10）
+
+**决策**：推翻 §5.3 的“不强制 TDD、不照搬 seam 确认和纵向切片”。新版把 TDD 设为默认，但按 seam 豁免；`plan` 先定 seam，`implement` 中 `TDD: yes` 的 worker 在 seam 上跑 red-green。
+
+**改动**
+
+| 位置 | 改动 |
+|---|---|
+| `skills/tdd/SKILL.md`（新增） | seam 定义、red-green 纵向切片、测试标准、三个反模式（实现耦合、同义反复、横向切片）、豁免矩阵。`plan`、`implement`、`fix`、`review` 通过路径引用，也可 `/zstack:tdd` |
+| `plan` | 第 3 步从“验证设计”改为“seams 与验证”：每个 seam 写 catches/misses、pass/fail 检查和 `TDD: yes` / `no`；seam 与问题同批让用户确认。第 4 步按 mattpocock `to-tickets` 重写：纵向 tracer bullet、每片适配一个 fresh context、先 prefactor、blocking edges、wide refactor 用 expand–contract，写文件前先确认粒度 |
+| `scratch-format` | spec 增加 Problem / Solution / 可选 User stories / Test seams / Out of scope；ticket 增加 `TDD`、`Seams`、`Acceptance criteria`，保留 Scope / Interfaces / Verify |
+| `implement` | dispatch 前检查 ticket 的 seam/TDD，缺失时由编排者回填；worker 读 tdd、只在 ticket 的 seam 上 red-green，过程中 typecheck 和单文件测试，全量留给 Finish；Check 阶段要求报告里能看到测试先失败。保留 resume、worktree、合并和分批修复 |
+| `brief` | worker 规则加入 seam 禁令、red-green 循环和测试标准 |
+| `review` | Tested 项检查：只用 spec 同意的 seam、三个反模式、测试名描述能力、无失败记录的批量测试 |
+| `fix` | 有真实 seam 的 bug 先写失败的回归测试，再修根因 |
+
+**没有采纳**
+
+- to-spec 的“纯综合、不访谈”：zstack 保留调研 + 编号提问，to-spec 只用于最后的落盘。
+- 发布到 issue tracker：继续用 `.scratch`。
+- spec 不写文件路径：对 spec 成立；ticket 的 `Scope` 保留，因为 fresh subagent 和 worktree 并行需要文件归属。
+- 每个 `/implement` 只做一个 ticket：zstack 的 `implement` 编排整张任务图，对应上游 `implement-spec`；隔离发生在 worker 层。
+- 强制长 user stories：按任务规模可选。
+
+**验证**：静态检查 frontmatter 和相对路径；用三个真实任务（小修 / 中功能 / 大需求）跑 baseline 与新版，确认 seam 在实现前确定、测试先红后绿、ticket 是纵向切片。
 
 ---
 
@@ -200,5 +230,5 @@ pstack 和 mattpocock 都有 `tdd` skill。zstack 仍按 §1 不强制 TDD，只
 - superpowers：https://github.com/obra/superpowers ，https://blog.fsck.com/2026/06/15/Superpowers-6/
 - Kiro specs：https://kiro.dev/docs/specs/
 - BMAD-METHOD：https://github.com/bmad-code-org/BMAD-METHOD
-- ponytail（audit / debt / review）、mattpocock skills（improve-codebase-architecture、codebase-design、domain-modeling、retro）、pstack（refactoring playbook 及相关 principle）：本地插件缓存中的 skill 原文
+- ponytail（audit / debt / review）、mattpocock skills（to-spec、to-tickets、implement、implement-spec、tdd、code-review、improve-codebase-architecture、codebase-design、domain-modeling、retro）、pstack（refactoring playbook 及相关 principle）：本地插件缓存中的 skill 原文
 - 对 SDD 的批评：https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html ，https://blog.scottlogic.com/2025/11/26/putting-spec-kit-through-its-paces-radical-idea-or-reinvented-waterfall.html ，https://marmelab.com/blog/2025/11/12/spec-driven-development-waterfall-strikes-back.html

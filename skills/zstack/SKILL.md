@@ -46,9 +46,10 @@ Judge the size of the task; the user can always overrule.
 | Task | Route |
 |---|---|
 | Small: clear intent, local change | Just do it, verify, report |
-| Medium: fits one session | `plan` steps 1–2 in the conversation (no files), implement in this context, then `review` |
+| Medium: fits one session | `plan` steps 1–3 in the conversation (no files), implement in this context, then `review` |
 | Large: splits into separable parts, or won't fit one session | `plan` to write `.scratch/<feature>/`, then suggest `/clear` and `/zstack:implement .scratch/<feature>` |
 | Bug | `fix` |
+| One behaviour to build test-first, or the red-green rules | `tdd` |
 | "How do others do X?" | `research` |
 | "Review this" (a diff, branch or PR) | `review` |
 | Audit, health check, "find bloat", periodic cleanup | `audit` |
