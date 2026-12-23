@@ -52,6 +52,7 @@ zstack/
     ├── research/SKILL.md      # 只调研
     ├── review/SKILL.md        # 审查 diff
     ├── audit/SKILL.md         # 定期结构审计 + 重构规则
+    ├── product-audit/SKILL.md # 从用户和 API 调用者的起点核对业务结果
     └── zstack/references/
         ├── scratch-format.md  # spec / ticket 格式（固定）
         └── brief.md           # 子 agent 简报格式
@@ -89,7 +90,8 @@ zstack/
 | 大：能拆成相对独立的部分，或一个会话装不下 | `plan` 产出 `.scratch`，提示用户 `/clear`，然后 `/zstack:implement` |
 | bug | `fix` |
 | 只想知道别人怎么做 | `research` |
-| 审计、健康检查、定期清理 | `audit` |
+| 代码结构审计、仓库健康检查、定期清理 | `audit` |
+| 功能正常但难用、接口接入困难、完成状态不清或失败后难以恢复 | `product-audit` |
 
 ---
 

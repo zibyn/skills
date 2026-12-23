@@ -1,6 +1,6 @@
 ---
 name: zstack
-description: Activates zstack mode for the rest of the session. Lean code, research-first planning, scoped tickets in .scratch, fresh-context implementation and review, periodic structural audits. Use only when the user types /zstack.
+description: Activates zstack mode for the rest of the session. Lean code, research-first planning, scoped tickets in .scratch, fresh-context implementation and review, structural and product experience audits. Use only when the user types /zstack.
 disable-model-invocation: true
 ---
 
@@ -41,7 +41,7 @@ Reversible work: do it, then say what you chose and why. Confirm first before an
 
 ## Routing
 
-Judge the size of the task; the user can always overrule.
+Match the user's goal first. Use task size when no specific route fits.
 
 | Task | Route |
 |---|---|
@@ -52,7 +52,8 @@ Judge the size of the task; the user can always overrule.
 | One behaviour to build test-first, or the red-green rules | `tdd` |
 | "How do others do X?" | `research` |
 | "Review this" (a diff, branch or PR) | `review` |
-| Audit, health check, "find bloat", periodic cleanup | `audit` |
+| Code structure, repo health, "find bloat", periodic cleanup | `audit` |
+| Can users or API callers complete a task, recognize success and recover from failure? "It works but it's hard to use" | `product-audit` |
 
 ## Subagents
 
