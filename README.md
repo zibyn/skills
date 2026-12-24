@@ -5,6 +5,7 @@ A dev mode for Claude Code and Codex. Type `/zstack` in Claude Code or `$zstack:
 | Claude Code command | What it does |
 |---|---|
 | `/zstack` | Lean-code rules, reply rules, and routing by task size |
+| `/zstack:setup-zstack` | Create `GLOSSARY.md` from project vocabulary and preserve existing definitions |
 | `/zstack:plan` | Research prior art → agree test seams → plan with assumptions → few questions → `.scratch` tickets |
 | `/zstack:implement .scratch/<feature>` | One fresh subagent per ticket, TDD at the agreed seams; parallel worktrees only for disjoint tickets |
 | `/zstack:fix` | Reproduce → root cause → fix → before/after evidence |
@@ -32,6 +33,8 @@ codex plugin add zstack@zstack
 For a local checkout, run `codex plugin marketplace add .` from the repository root in place of the first command.
 
 In a new session, use `$zstack:<name>` for the commands above, for example `$zstack:plan` or `$zstack:implement .scratch/<feature>`. When a skill suggests `/clear`, start a fresh thread in the same project.
+
+Run `$zstack:setup-zstack` in a project to create `GLOSSARY.md` at its root. It checks the project's docs, code and tests for established terms and flags ambiguous names for discussion. A populated glossary stays unchanged on repeat runs.
 
 `$zstack:architecture-design Do invoice downloads need a separate file table and a background job?` asks for a design review. Ask explicitly to implement a refactor or to verify that a previous change still meets the original acceptance criteria.
 
