@@ -1,6 +1,6 @@
 ---
 name: zstack
-description: Activates zstack mode for the rest of the session. Lean code, research-first planning, scoped tickets in .scratch, fresh-context implementation and review, structural and product experience audits. Use only when the user types /zstack.
+description: Activates zstack mode for the rest of the session. Lean code, architecture design, research-first planning, scoped tickets in .scratch, fresh-context implementation and review, structural and product experience audits. Use only when the user types /zstack.
 disable-model-invocation: true
 ---
 
@@ -52,8 +52,9 @@ Match the user's goal first. Use task size when no specific route fits.
 | One behaviour to build test-first, or the red-green rules | `tdd` |
 | "How do others do X?" | `research` |
 | "Review this" (a diff, branch or PR) | `review` |
+| Design or review a system, domain model, data model, or interface. Trace dependencies, simplify the architecture, or verify that a refactor preserves required behavior. | `architecture-design` |
 | Code structure, repo health, "find bloat", periodic cleanup | `audit` |
-| Can users or API callers complete a task, recognize success and recover from failure? "It works but it's hard to use" | `product-audit` |
+| Review or improve UI and API usability. Can users or callers choose the next step, avoid unnecessary work, verify the result, and recover from errors? | `product-audit` |
 
 ## Subagents
 

@@ -52,7 +52,8 @@ zstack/
     ├── research/SKILL.md      # 只调研
     ├── review/SKILL.md        # 审查 diff
     ├── audit/SKILL.md         # 定期结构审计 + 重构规则
-    ├── product-audit/SKILL.md # 从用户和 API 调用者的起点核对业务结果
+    ├── architecture-design/SKILL.md # 从业务目标与技术约束推导设计，评审架构、按需重构并验证
+    ├── product-audit/SKILL.md # 从用户和 API 调用者的实际任务审查体验、提出改法并复测
     └── zstack/references/
         ├── scratch-format.md  # spec / ticket 格式（固定）
         └── brief.md           # 子 agent 简报格式
@@ -60,7 +61,7 @@ zstack/
 
 - 不使用 hook，没有常驻注入。启用 `/zstack` 后，内核在整个会话里生效。
 - 子 agent 的简报第一行指向 `brief.md` 里的 worker 规则；这和 pstack 的做法一样，但内容短得多。
-- 除 `zstack` 外，其他 skill 都设为 `disable-model-invocation`。可以由路由进入，也可以直接用 `/zstack:plan` 这样的命令。
+- 可以由路由进入，也可以直接用 `/zstack:plan` 这样的命令。`architecture-design` 和 `product-audit` 还允许模型按任务描述自动匹配。
 
 ---
 
@@ -90,8 +91,9 @@ zstack/
 | 大：能拆成相对独立的部分，或一个会话装不下 | `plan` 产出 `.scratch`，提示用户 `/clear`，然后 `/zstack:implement` |
 | bug | `fix` |
 | 只想知道别人怎么做 | `research` |
+| 系统设计与架构评审、领域建模、数据与接口设计、职责划分、依赖梳理、系统精简与变更验证 | `architecture-design` |
 | 代码结构审计、仓库健康检查、定期清理 | `audit` |
-| 功能正常但难用、接口接入困难、完成状态不清或失败后难以恢复 | `product-audit` |
+| 产品设计评审、界面或 API 可用性走查、体验优化和改动后的复测 | `product-audit` |
 
 ---
 

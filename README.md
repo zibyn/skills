@@ -11,8 +11,9 @@ A dev mode for Claude Code and Codex. Type `/zstack` in Claude Code or `$zstack:
 | `/zstack:tdd [behaviour]` | Red-green at a pre-agreed seam: failing test → least code → next slice |
 | `/zstack:research` | Consensus / divergence / recommendation, with links |
 | `/zstack:review` | Fresh-context review of a diff against the spec |
+| `/zstack:architecture-design` | Design systems around business goals and technical constraints. Review tradeoffs, trace dependencies, and identify what can be removed together. Refactor or verify changes on request. |
 | `/zstack:audit [area \| since <ref> \| repo]` | Periodic structural audit: drift, structure, conflicting definitions, bloat, shortcut debt; then refactor what you pick |
-| `/zstack:product-audit [task] [audit \| improve \| retest]` | Check a task from the UI and API through to the business outcome, including failure recovery. Reports findings by default. |
+| `/zstack:product-audit [task] [audit \| improve \| retest]` | Walk through a UI, API, or end-to-end task from the user’s or caller’s perspective. Recommend concrete improvements by default. Implement or retest on request. |
 
 ## Claude Code
 
@@ -31,6 +32,8 @@ codex plugin add zstack@zstack
 For a local checkout, run `codex plugin marketplace add .` from the repository root in place of the first command.
 
 In a new session, use `$zstack:<name>` for the commands above, for example `$zstack:plan` or `$zstack:implement .scratch/<feature>`. When a skill suggests `/clear`, start a fresh thread in the same project.
+
+`$zstack:architecture-design Do invoice downloads need a separate file table and a background job?` asks for a design review. Ask explicitly to implement a refactor or to verify that a previous change still meets the original acceptance criteria.
 
 For example, `$zstack:product-audit Can a buyer submit a request for approval and check its status after a timeout?` asks for an audit. To implement a fix, specify which finding to address and the permitted scope. To retest, supply the original acceptance criteria or refer to the earlier report.
 

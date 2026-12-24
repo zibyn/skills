@@ -1,41 +1,76 @@
 ---
 name: product-audit
-description: Audit how users and API callers complete a business task. Use for /zstack:product-audit, "it works but it's hard to use", confusing UI flows, hard-to-obtain API inputs, misleading success states, or failure recovery. Suggest improvements by default, implement or retest on request.
-disable-model-invocation: true
-argument-hint: "[task] [audit | improve | retest]"
+description: Audit and improve product workflows, information hierarchy, interaction sequences, data entry effort, business terminology, feedback on results, and API usability based on the tasks users and API callers actually perform. Use for design reviews, usability walkthroughs, UX improvements, and retesting after changes.
 ---
 
 # Product experience audit
 
-If zstack mode isn't active this session, read `../zstack/SKILL.md` first.
+Can users and API callers choose the right next step with the information they have at that moment, complete the task, verify the outcome, and recover from errors? Even when they succeed, look for unnecessary effort along the way.
 
-## 1. Define success before inspecting the implementation
+By default, audit the experience and recommend specific changes. When explicitly asked to implement improvements, make changes within the authorized scope and retest. For a retest alone, use the original acceptance criteria and leave the implementation unchanged. Review the UI, the API, or the end-to-end task according to the available evidence. Focus on what affects the goal.
 
-- **Audit** by default, including requests for suggestions. Report evidence and proposed changes only. **Improve** only within the scope the user authorized, then retest. **Retest** against the original criteria without making further changes.
-- Write test data only in an authorized, isolated environment. Check for real downstream effects such as notifications or charges before acting. If a step is unsafe, stop before it, use existing evidence and say what remains unverified. Redact sensitive values in all evidence.
-- Use the task the user named. Otherwise pick one representative journey from the available material and explain why. With nothing to inspect, ask only for what's missing to start (a goal and a screen, API example or runnable entry point).
-- State who starts where, what they know, what they need to achieve, which rules must hold, what would prove success and what must never happen. Separate requirements from assumptions. Derive success from the task, never from the implementation. Submitting for approval and obtaining approval can be different goals.
+## 1. Let the task set the scope
 
-## 2. Walk the task from the outside in
+Start with the task the user specifies. For a broad review, prioritize tasks by actual usage frequency, consequences of failure, and feedback. When evidence is scarce, choose a representative path and state what it covers. Never invent usage figures.
 
-1. **User.** Start at the real entry point. Use only visible cues. Record the cue, action, expectation and result at key steps. Even on success, locate the first guess, system switch, request for help, internal ID lookup or repeated input. Could the product look it up, prefill it or show choices in place? Give people enough context to distinguish similar or high-risk choices. A route in source code proves nothing about discoverability.
-2. **API caller.** Start with the caller's own knowledge, public docs and responses. Trace each required input to an accessible source. Check call order, error meanings, safe retries and how to retrieve the result, including when the first response is lost.
-3. **Reconcile.** Only now inspect traces, tests or source to explain what happened. Match the UI promise, each API operation and the authoritative business state for the **same task instance**. Correlate requests and retries by redacted identifiers. If the link is missing, leave the outcome open. Distinguish accepted, awaiting approval, partially complete, complete, failed and unknown.
+Establish the situation from the perspective of the person or caller doing the work.
 
-Cover the normal path and the most consequential plausible failure and recovery. After a timeout or ambiguous write, look up the original operation first. Bound the wait and respect polling limits. If the result stays unknown, retry only under a documented safety guarantee, reusing the original idempotency key and payload where required. Otherwise stop and report the gap.
+- What is their role? What permissions, entry point, and information do they have? How familiar are they with the task, and in what environment do they work?
+- What result do they want? How will they know they are done? Which constraints must hold, and which consequences are unacceptable?
+- Which decisions belong to this role? Which have already been made? Which can the system handle, and which require someone else?
 
-Limit conclusions to the surfaces you can inspect. A missing lookup in a documentation excerpt leaves support unknown. Check for an existing capability before proposing a new API. Label screenshots, execution records, static inferences and human observations separately. Disclose prior implementation knowledge. Never claim a blind walkthrough if you already knew the path.
+Derive a reasonable path from those conditions before comparing it with the implementation. Preserve real business requirements. Avoid treating the current menus, data structures, or internal processing order as the user’s task. When the material is incomplete, assess what you can and ask only for the smallest piece of missing information that could change the conclusion.
 
-## 3. Prioritize and design the smallest fix
+## 2. Observe the experience before diagnosing the cause
 
-- Put false success, duplicate writes, data loss and blocked tasks ahead of recoverable friction and wording. Rank by demonstrated impact and reach. Group by supported root cause. Keep hypotheses separate with a concrete check. Don't invent frequency, timing or scores.
-- Identify the layer that owns the failure (copy, UI state, client orchestration, API contract or business rule). Explain what to change there and what to preserve. Keep approvals, permissions and compatibility for existing callers. Call count alone doesn't justify merging endpoints.
-- Before changing anything, write a **Given / When / Then** for each priority issue, including an observable outcome and forbidden side effects. Choose a task measure such as manual ID lookups or records created per submission. For comprehension or findability, give a human tester the goal without hinting at the path.
+Start at the real entry point. On the first pass, use only cues available to the target role. For an API, rely only on documentation, examples, and responses the intended caller is entitled to access. Record the expected and actual results before inspecting implementation details. If you already know the route, your success cannot establish that a newcomer could find it unaided.
 
-## 4. Verify and report
+At each key point, record what the user knows, what they must decide, where they can find the basis for that decision, and what happens when they act. Find the first guess, hesitation, repeated entry, lookup elsewhere, or misinterpretation. Separate direct observations from inferences. The materials may establish what an action requires while leaving real users’ understanding, preferences, and the frequency of problems unknown.
 
-For improvements, reproduce first. Add a regression case, confirm it fails for the observed reason, then make the smallest authorized change. Retest normal and recovery paths from equivalent starting states against the same criteria. If the original baseline is unavailable, report what you can verify now and leave the comparison open.
+In an authorized environment, complete the normal path. Then choose what to test next based on risk. Consider changing a selection, encountering a failure, or recovering from one. Avoid unauthorized effects on real users, data, or external systems. With only static material, give testable conclusions and steps to reproduce or verify them.
 
-Lead with whether the task can be completed, the biggest risk and the limits of the evidence. List findings in impact order with an evidence location, consequence, minimal fix, acceptance criteria and status. “No confirmed issues” is a valid result.
+## 3. Reorder the task and its information
 
-Keep proposed, changed and verified work distinct. Report measured before/after differences, remaining gaps and how to roll back any changes. Simulations and automation cannot establish that people understood the flow.
+Map the dependencies between decisions. What must users know first? Which choices change what comes next? What must they compare side by side? Show the information that enables the next decision first. Reveal dependent actions when their prerequisites hold. Keep frequently compared items visible together. For every added step, navigation change, or confirmation, explain which error it prevents or what effort it saves.
+
+For each piece of information, input, action, and message, ask who needs it, when they need it, and what would happen without it. Apply the same test to proposed additions.
+
+| When it matters | How to handle it |
+|---|---|
+| It affects the current choice or reveals a consequence users need to know in advance. | Show it next to the decision and emphasize what distinguishes the options. |
+| It matters only after a prerequisite is met or a later stage begins. | Reveal it then and preserve the context needed to act. |
+| Users occasionally need to verify it or trace its history. | Place a clearly labeled link or action beside the relevant item. |
+| Reliable information is already available and no user decision is needed. | Have the system supply or derive it. Allow review and correction when necessary. |
+| It duplicates other content, serves only another role, or has no verifiable purpose. | Consolidate it, move it to the right role, or remove it. Avoid piling it into secondary menus. |
+
+Give each decision a clear visual hierarchy. Use placement, grouping, spacing, and emphasis to show how elements relate to the task. Highlight the current primary action, give equally important options equal weight, and keep secondary actions near the content they affect.
+
+On the target devices, check reading and focus order, control labels, keyboard or touch interaction, narrow layouts, and nonvisual feedback. Preserve information density that helps with frequent tasks. Decide what belongs on the screen even if you restyle it, collapse content, or split the task into steps.
+
+## 4. Check how actions change the experience
+
+- **Start and progress.** Make it clear which item users are working on, what they can do, and what prerequisites apply. After an action, promptly show what the system accepted, what is pending, and whether they can continue.
+- **Changing a choice or going back.** Reassess everything downstream. Keep valid input when reuse is appropriate. Remove obsolete options, messages, and constraints. Decide separately whether to display each value, require manual input, and include it in the submission. Never validate or submit stale values. When the context changes, guard against carrying over information from another record.
+- **Failure and recovery.** At the point of failure, explain which step was affected, what has already taken effect, and what the user can do next. Preserve completed work. When the outcome is uncertain, verify it before prompting anyone to repeat an action.
+- **Completion.** Match feedback to the user’s ultimate goal. Distinguish work in progress, partial success, and completion. Adapt the next action to the actual result and remove ambiguity that could lead users to repeat completed work.
+
+Check what job each piece of copy does. Use terms the target role recognizes from everyday work. Introduce internal concepts only when users need them to act. If only the consequence matters, state it directly. Temporarily hide supporting text and check whether the path is still clear. If users need lengthy instructions to proceed, fix the structure, labels, or feedback first. Remove repetition and irrelevant disclaimers. Keep information that affects decisions, explains risks, or must be disclosed, and put it before the decision.
+
+## 5. Review the API from the caller’s perspective
+
+When the task involves an API, derive the shortest viable sequence of calls from what the caller already knows. For each required parameter, trace its source, allowed values, default behavior, and dependencies. Check whether callers must guess internal rules, repeat lookups, or coordinate changes the system should handle together.
+
+Can callers use the responses to distinguish business outcomes, locate inputs they can correct, decide whether a retry is safe, and find the final status? For tasks that span interfaces, compare what the UI promises, what the API means, and what actually took effect at each step. One successful request cannot establish that the whole task is complete.
+
+Distinguish missing information, presentation problems, gaps in integration documentation, and missing system capabilities. Check existing capabilities first. Propose a new field, endpoint, or workflow only for a specific remaining obstacle. Account for existing callers. Request count alone cannot justify merging operations. A value’s absence from the screen says nothing about whether the system can safely discard it.
+
+## 6. Improve, retest, and report
+
+Prioritize by actual consequences, who is affected, known frequency, and difficulty of recovery. Group symptoms that share a cause. Distinguish confirmed problems, risks that need testing, and aesthetic preferences. Concluding that no change is needed is valid.
+
+- **UI review.** Lead with the proposed version of the key step. Show the information in order, exact copy, available actions, and what changes after an action. Identify what to remove, what to defer, and what must stay visible together.
+- **API-only review.** Give the shortest request sequence the caller can follow, how to interpret the result, and how to recover from failure. Label current capabilities and proposed changes clearly. Never invent API details.
+- **Implementation.** Record a baseline before editing. After the change, repeat the key path with the same role, an equivalent starting point, and the same completion criteria. Verify both the visible result and the actual effects. Add checks that would expose the original problem.
+- **Human evaluation.** When the answer depends on human judgment, give participants only a role, starting point, and goal. Observe when they first seek help, where they misinterpret the experience, and what convinces them they are done. A simulation cannot establish how real users respond.
+
+Explain only the tradeoffs that matter most to the task. For each important recommendation, give the evidence, the specific change, and an observable acceptance criterion. When a system change is needed, describe the capability users require, known constraints, and the consequences of failure. Omit the audit procedure, subjective scores, and unsupported estimates of improvement.
