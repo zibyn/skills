@@ -47,6 +47,7 @@ zstack/
 └── skills/
     ├── zstack/SKILL.md        # /zstack 启用：内核 + 路由
     ├── setup-zstack/SKILL.md    # 从项目用语初始化 GLOSSARY.md
+    ├── domain-modeling/SKILL.md # 设计对话中主动打磨领域模型并更新 GLOSSARY.md
     ├── plan/SKILL.md          # 调研 → 方案 → 验证设计 → 拆分
     ├── implement/SKILL.md     # 按 .scratch 执行
     ├── fix/SKILL.md
@@ -62,7 +63,7 @@ zstack/
 
 - 不使用 hook，没有常驻注入。启用 `/zstack` 后，内核在整个会话里生效。
 - 子 agent 的简报第一行指向 `brief.md` 里的 worker 规则；这和 pstack 的做法一样，但内容短得多。
-- 可以由路由进入，也可以直接用 `/zstack:plan` 这样的命令。`setup-zstack`、`architecture-design` 和 `product-audit` 还允许模型按任务描述自动匹配。
+- 可以由路由进入，也可以直接用 `/zstack:plan` 这样的命令。`setup-zstack`、`domain-modeling`、`architecture-design` 和 `product-audit` 还允许模型按任务描述自动匹配。
 
 ---
 
@@ -88,6 +89,7 @@ zstack/
 | 规模 | 做法 |
 |---|---|
 | 初始化项目名词表 | `setup-zstack` |
+| 推敲领域术语、在设计过程中更新名词表 | `domain-modeling` |
 | 小：意图明确，改动局部 | 直接改，然后验证 |
 | 中：一个会话做得完 | 在对话里走 `plan` 的前两步（方案写在对话中，不落文件），然后在同一上下文里实现，最后审查 |
 | 大：能拆成相对独立的部分，或一个会话装不下 | `plan` 产出 `.scratch`，提示用户 `/clear`，然后 `/zstack:implement` |
@@ -103,7 +105,13 @@ zstack/
 
 `/zstack:setup-zstack`（Codex 用 `$zstack:setup-zstack`）默认在项目根目录创建 `GLOSSARY.md`。从项目文档和实际流程提取已确定的领域概念，每个概念用一行写明首选名称和定义，用 `_Avoid_` 标出项目中出现过的同义词。歧义留在对话里确认。空项目先建标题，已有条目的名词表保持原样。
 
-沿用 [mattpocock 的领域建模方法](https://github.com/mattpocock/skills/blob/main/skills/engineering/domain-modeling/SKILL.md)和[名词表格式](https://github.com/mattpocock/skills/blob/main/skills/engineering/domain-modeling/GLOSSARY-FORMAT.md)中的术语选择规则。已有 `GLOSSARY-MAP.md` 时按上下文定位，已有其他名词表时避免重复建表。后续由 `plan` 在拆票时补充确定的术语，`audit` 检查实现与定义是否一致。
+沿用 [mattpocock 的领域建模方法](https://github.com/mattpocock/skills/blob/main/skills/engineering/domain-modeling/SKILL.md)和[名词表格式](https://github.com/mattpocock/skills/blob/main/skills/engineering/domain-modeling/GLOSSARY-FORMAT.md)中的术语选择规则。已有 `GLOSSARY-MAP.md` 时按上下文定位，已有其他名词表时避免重复建表。设计讨论中由 `domain-modeling` 持续维护术语，`plan` 拆票时补充确定的术语，`audit` 检查实现与定义是否一致。
+
+### 3.2 `domain-modeling` 主动打磨领域模型
+
+`/zstack:domain-modeling` 用于设计讨论中主动维护领域模型，而不仅是从名词表里读词。沿用 mattpocock 的 domain-modeling：对照名词表质疑冲突用词、把模糊或过载的词收敛为精确名称、给泛化名词加上所属概念、用具体边界场景检验概念关系、对照代码发现矛盾，并在术语一确定时更新 `GLOSSARY.md`。名词表的位置和格式沿用 `setup-zstack`。
+
+不引入上游的 ADR 部分：不建 `docs/adr/`，也不在术语讨论中提议写 ADR。
 
 ---
 

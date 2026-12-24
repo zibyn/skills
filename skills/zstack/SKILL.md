@@ -46,6 +46,7 @@ Match the user's goal first. Use task size when no specific route fits.
 | Task | Route |
 |---|---|
 | Initialize the project's glossary of domain terms | `setup-zstack` |
+| Discuss or sharpen domain terms and keep `GLOSSARY.md` current during design | `domain-modeling` |
 | Small: clear intent, local change | Just do it, verify, report |
 | Medium: fits one session | `plan` steps 1–3 in the conversation (no files), implement in this context, then `review` |
 | Large: splits into separable parts, or won't fit one session | `plan` to write `.scratch/<feature>/`, then suggest `/clear` and `/zstack:implement .scratch/<feature>` |
